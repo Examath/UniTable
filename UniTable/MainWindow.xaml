@@ -122,11 +122,21 @@
                                         <DataTemplate DataType="{x:Type local:ClassType}">
                                             <DockPanel>
                                                 <TextBlock Text="{Binding}" DockPanel.Dock="Top" Margin="2 0" Visibility="{Binding ElementName=CompactModeCheckBox, Path=IsChecked, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                                                <ComboBox x:Name="ClassSelectbox" ItemsSource="{Binding Classes}" SelectedItem="{Binding SelectedClass}"
+                                                <ComboBox x:Name="ClassSelectbox" ToolTipService.InitialShowDelay="0" ItemsSource="{Binding Classes}" SelectedItem="{Binding SelectedClass}"
                                                     IsDropDownOpen="{Binding IsFocused}">
+                                                    <ComboBox.Style>
+                                                        <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource {x:Type ComboBox}}">
+                                                            <Style.Triggers>
+                                                                <!--The selected item does not receive mouse events when closed, so its tooltip is shown here-->
+                                                                <Trigger Property="IsDropDownOpen" Value="False">
+                                                                    <Setter Property="ToolTip" Value="{Binding SelectedClass.ClashInfo}"/>
+                                                                </Trigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </ComboBox.Style>
                                                     <ComboBox.ItemTemplate>
                                                         <DataTemplate DataType="{x:Type local:UniClass}">
-                                                            <Grid x:Name="UniClassRootGrid" HorizontalAlignment="Stretch" Background="Transparent" MouseEnter="UniClassRootGrid_MouseEnter" MouseLeave="UniClassRootGrid_MouseLeave">
+                                                            <Grid x:Name="UniClassRootGrid" ToolTipService.InitialShowDelay="0" HorizontalAlignment="Stretch" Background="Transparent" MouseEnter="UniClassRootGrid_MouseEnter" MouseLeave="UniClassRootGrid_MouseLeave">
                                                                 <Grid.ColumnDefinitions>
                                                                     <ColumnDefinition SharedSizeGroup="Section" Width="Auto"/>
                                                                     <ColumnDefinition SharedSizeGroup="Number" Width="Auto"/>
@@ -138,14 +148,21 @@
                                                                     <RowDefinition Height="Auto"/>
                                                                     <RowDefinition Height="Auto"/>
                                                                 </Grid.RowDefinitions>
-                                                                <TextBlock Text="{Binding Section}" TextElement.FontWeight="Bold"/>
-                                                                <TextBlock Text="{Binding Number}" Opacity="0.7" Margin="4,0,4,0" Grid.Column="1"/>
-                                                                <TextBlock Text="{Binding Space}" Opacity="0.7" Grid.Column="2" ToolTip="Taken Seats / Total Seats"/>
-                                                                <TextBlock Text="{Binding SessionCount, StringFormat={}[{0}]}" ToolTip="Number of sessions this class has" Margin="4,0,4,0" Foreground="CornflowerBlue" Grid.Column="3"/>
-                                                                <TextBlock Text="{Binding Timings}" TextTrimming="CharacterEllipsis" Opacity="0.7" Grid.Column="4" ToolTip="{Binding Timings}"/>
+                                                                <TextBlock x:Name="Section" Text="{Binding Section}" TextElement.FontWeight="Bold"/>
+                                                                <TextBlock x:Name="Number" Text="{Binding Number}" Opacity="0.7" Margin="4,0,4,0" Grid.Column="1"/>
+                                                                <TextBlock x:Name="Space" ToolTipService.InitialShowDelay="0" Text="{Binding Space}" Opacity="0.7" Grid.Column="2" ToolTip="Taken Seats / Total Seats"/>
+                                                                <TextBlock x:Name="SessionCount" ToolTipService.InitialShowDelay="0" Text="{Binding SessionCount, StringFormat={}[{0}]}" ToolTip="Number of sessions this class has" Margin="4,0,4,0" Foreground="CornflowerBlue" Grid.Column="3"/>
+                                                                <TextBlock x:Name="Timings" ToolTipService.InitialShowDelay="0" Text="{Binding Timings}" TextTrimming="CharacterEllipsis" Opacity="0.7" Grid.Column="4" ToolTip="{Binding Timings}"/>
                                                                 <TextBlock x:Name="Note" Text="{Binding Note}" Foreground="HotPink" MaxWidth="300" TextWrapping="Wrap" FontSize="8" Grid.Row="1" Grid.ColumnSpan="5"/>
                                                             </Grid>
                                                             <DataTemplate.Triggers>
+                                                                <!--Turns the whole row yellow if the class clashes with a selected class, with the details in the tooltip-->
+                                                                <DataTrigger Binding="{Binding HasClash}" Value="True">
+                                                                    <DataTrigger.Setters>
+                                                                        <Setter TargetName="Timings" Property="Foreground" Value="{StaticResource WarningColourKey}"/>
+                                                                        <Setter TargetName="UniClassRootGrid" Property="ToolTip" Value="{Binding ClashInfo}"/>
+                                                                    </DataTrigger.Setters>
+                                                                </DataTrigger>
                                                                 <DataTrigger Binding="{Binding Note}" Value="">
                                                                     <DataTrigger.Setters>
                                                                         <Setter TargetName="Note" Property="Visibility" Value="Collapsed"/>

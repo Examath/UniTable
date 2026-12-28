@@ -61,6 +61,35 @@ namespace UniTable
 			internal set => SetProperty(ref _Selected, value);
 		}
 
+		/// <summary>
+		/// Gets the sessions of selected classes that this class clashes with, in order of date
+		/// </summary>
+		/// <remarks>
+		/// Set by <see cref="Model.VM.UpdateClashes"/>
+		/// </remarks>
+		[XmlIgnore]
+		public List<Session> ClashingSessions { get; } = [];
+
+		private string? _ClashInfo;
+		/// <summary>
+		/// Gets a description of the selected classes this class clashes with, or null if there are none
+		/// </summary>
+		/// <remarks>
+		/// Set by <see cref="Model.VM.UpdateClashes"/>
+		/// </remarks>
+		[XmlIgnore]
+		public string? ClashInfo
+		{
+			get => _ClashInfo;
+			// HasClash depends on this, so the UI must be told to check it again as well
+			internal set { if (SetProperty(ref _ClashInfo, value)) OnPropertyChanged(nameof(HasClash)); }
+		}
+
+		/// <summary>
+		/// Gets whether this class clashes with any selected class
+		/// </summary>
+		public bool HasClash => ClashInfo != null;
+
 		private int _SessionCount = 0;
 
 		/// <summary>
