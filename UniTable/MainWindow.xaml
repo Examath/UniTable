@@ -216,8 +216,8 @@
                                 </Border.RenderTransform>
                             </Border>
                             <TextBlock Text="{Binding StartOfWeek, StringFormat={}{0:dd/MM}}" DockPanel.Dock="Top" TextElement.FontWeight="Bold" 
-                                           FontSize="14" TextAlignment="Center" Width="{Binding Sessions.Count}" MinWidth="60" Padding="2" Grid.Column="1"/>
-                            <TextBlock Text="{Binding Statistics}" DockPanel.Dock="Top" TextAlignment="Center" Width="{Binding Sessions.Count}" 
+                                           FontSize="14" TextAlignment="Center" Width="{Binding VisibleSessions.Count}" MinWidth="60" Padding="2" Grid.Column="1"/>
+                            <TextBlock Text="{Binding Statistics}" DockPanel.Dock="Top" TextAlignment="Center" Width="{Binding VisibleSessions.Count}" 
                                            MinWidth="60" Padding="2" ToolTip="Class Time | Minimum commute and time at uni" Grid.Row="1" Grid.Column="1"/>
                             <ItemsControl ItemsSource="{Binding Days}" d:ItemsSource="{d:SampleData}" Grid.Row="2" Grid.Column="1">
                                 <ItemsControl.ItemTemplate>
@@ -262,7 +262,7 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Canvas SnapsToDevicePixels="True">
+                                        <Canvas SnapsToDevicePixels="True" Visibility="{Binding CourseHeader.IsEnabled, Converter={StaticResource BooleanToVisibilityConverter}}">
                                             <Rectangle x:Name="Marker" SnapsToDevicePixels="True" Canvas.Top="{Binding WeekOffset}"
                                                        Canvas.Left="{Binding InnerIndex}" Height="{Binding DurationOffset}" Width="1"
                                                            Visibility="{Binding IsChecked, ElementName=MarkerVisibilityCheckBox, Converter={StaticResource BooleanToVisibilityConverter}}">

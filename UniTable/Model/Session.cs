@@ -108,11 +108,20 @@ namespace UniTable
 			PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DurationOffset)));
 		}
 
+		private int _InnerIndex;
 		/// <summary>
-		/// Gets the index of this session inside the parent
-		/// <see cref="WeekBucket.Sessions"/>
+		/// Gets the position of this session's marker among the visible sessions of the parent <see cref="WeekBucket"/>
 		/// </summary>
-		public int InnerIndex { get; internal set; }
+		public int InnerIndex
+		{
+			get => _InnerIndex;
+			internal set
+			{
+				if (_InnerIndex == value) return;
+				_InnerIndex = value;
+				PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(InnerIndex)));
+			}
+		}
 
 		/*// <summary> // Not needed
         /// Gets the index of the parent <see cref="WeekBucket"/>

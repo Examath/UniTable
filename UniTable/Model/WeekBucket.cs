@@ -11,9 +11,20 @@ namespace UniTable
 	public partial class WeekBucket : ObservableObject
 	{
 		/// <summary>
-		/// Gets or sets the list of all sessions for this week
+		/// Gets or sets the list of all sessions for this week, in course order
 		/// </summary>
 		public List<Session> Sessions { get; set; } = [];
+
+		private List<Session> _VisibleSessions = [];
+		/// <summary>
+		/// Gets the sessions of visible courses for this week, sorted by time,
+		/// as updated using <see cref="UpdateVisibleSessions"/>
+		/// </summary>
+		public List<Session> VisibleSessions
+		{
+			get => _VisibleSessions;
+			private set => SetProperty(ref _VisibleSessions, value);
+		}
 
 		/// <summary>
 		/// Gets or sets the list of labels for each day of this week from Monday to Friday
@@ -114,6 +125,20 @@ namespace UniTable
 		}
 
 		/// <summary>
+		/// Updates <see cref="VisibleSessions"/>, and lines up their markers without gaps for hidden courses
+		/// </summary>
+		internal void UpdateVisibleSessions()
+		{
+			List<Session> visibleSessions = Sessions.FindAll(s => s.CourseHeader.IsEnabled);
+
+			// Number the markers in course order, before sorting by time
+			for (int i = 0; i < visibleSessions.Count; i++) visibleSessions[i].InnerIndex = i;
+
+			visibleSessions.Sort();
+			VisibleSessions = visibleSessions;
+		}
+
+		/// <summary>
 		/// Calculates <see cref="Statistics"/>,
 		/// including total class time and total minimum time commuting and at uni,
 		/// and updates <see cref="CampusTimes"/>
@@ -126,9 +151,8 @@ namespace UniTable
 			double totalClassHours = 0.0;
 			double totalUniHours = 0.0;
 			double totalFare = 0.0;
-			Sessions.Sort();
 
-			List<Session> ValidSessions = Sessions.FindAll(
+			List<Session> ValidSessions = VisibleSessions.FindAll(
 				(session) => (session.UniClass.IsSelected && !session.IsOnline));
 
 			List<CampusTime> campusTimes = [];
