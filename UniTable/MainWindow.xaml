@@ -121,8 +121,7 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="{x:Type local:ClassType}">
                                             <DockPanel>
-                                                <TextBlock Text="{Binding}" DockPanel.Dock="Top" Margin="2 0" Visibility="{Binding ElementName=CompactModeCheckBox, Path=IsChecked, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                                                <ComboBox x:Name="ClassSelectbox" ToolTipService.InitialShowDelay="0" ItemsSource="{Binding Classes}" SelectedItem="{Binding SelectedClass}"
+                                                <ComboBox x:Name="ClassSelectbox" DockPanel.Dock="Bottom" ToolTipService.InitialShowDelay="0" ItemsSource="{Binding Classes}" SelectedItem="{Binding SelectedClass}"
                                                     IsDropDownOpen="{Binding IsFocused}">
                                                     <ComboBox.Style>
                                                         <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource {x:Type ComboBox}}">
@@ -172,6 +171,9 @@
                                                         </DataTemplate>
                                                     </ComboBox.ItemTemplate>
                                                 </ComboBox>
+                                                <!--These are after the combo box, so that they share the row above it-->
+                                                <TextBlock x:Name="ClassTypeHeader" Text="{Binding}" DockPanel.Dock="Left" Margin="2 0" Visibility="{Binding ElementName=CompactModeCheckBox, Path=IsChecked, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                                <TextBlock x:Name="ClassCount" Text="{Binding Classes.Count, StringFormat={}x{0}}" Margin="2 0" HorizontalAlignment="Right" Foreground="CornflowerBlue" ToolTipService.InitialShowDelay="0" ToolTip="Number of classes to choose from" Visibility="{Binding ElementName=ClassTypeHeader, Path=Visibility}"/>
                                             </DockPanel>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
