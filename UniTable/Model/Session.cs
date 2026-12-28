@@ -52,6 +52,12 @@ namespace UniTable
 		public string Location { get; private set; }
 
 		/// <summary>
+		/// Gets the number of the campus this session is held at, or -1 if online.
+		/// This is only valid until the next <see cref="Model.VM.UpdateBuckets"/>
+		/// </summary>
+		public int CampusIndex { get; private set; }
+
+		/// <summary>
 		/// Gets whether or not this class is held online
 		/// </summary>
 		public bool IsOnline { get; private set; }
@@ -118,6 +124,7 @@ namespace UniTable
 			DateTime startTime,
 			TimeSpan duration,
 			string location,
+			int campusIndex,
 			bool isOnline,
 			CourseHeader subjectHeader,
 			ClassType classType,
@@ -127,6 +134,7 @@ namespace UniTable
 			StartTime = startTime;
 			Duration = duration;
 			Location = location;
+			CampusIndex = campusIndex;
 			IsOnline = isOnline;
 			CourseHeader = subjectHeader;
 			ClassType = classType;

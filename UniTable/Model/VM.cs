@@ -82,6 +82,7 @@ namespace UniTable.Model
 
 			// Generation Loop
 			List<Session> sessions = [];
+			List<string> campuses = [];
 
 			foreach (CourseHeader courseHeader in Data.CourseHeaderList)
 			{
@@ -95,6 +96,22 @@ namespace UniTable.Model
 						{
 							TimeSpan duration = sessionEntry.EndTime - sessionEntry.StartTime;
 							bool isOnline = sessionEntry.Location.Contains("Online");
+
+							// The campus is the last part of the location. Number each in the order it first appears
+							int campusIndex = -1;
+							if (!isOnline)
+							{
+								string campus = sessionEntry.Location.Split(", ")[^1];
+								if (!campus.Contains("Campus")) campus = string.Empty;
+
+								campusIndex = campuses.IndexOf(campus);
+								if (campusIndex < 0)
+								{
+									campusIndex = campuses.Count;
+									campuses.Add(campus);
+								}
+							}
+
 							// Bounds
 							if (sessionEntry.StartDate < SessionsStartDate) SessionsStartDate = sessionEntry.StartDate;
 							if (sessionEntry.EndDate > SessionsEndDate) SessionsEndDate = sessionEntry.EndDate;
@@ -106,6 +123,7 @@ namespace UniTable.Model
 									i + sessionEntry.StartTime.ToTimeSpan(),
 									duration,
 									sessionEntry.Location,
+									campusIndex,
 									isOnline,
 									courseHeader,
 									classType,
@@ -117,8 +135,6 @@ namespace UniTable.Model
 						}
 
 						uniClass.SessionCount = sessionCount;
-						//TODO: move to init
-						uniClass.ComputeTimings();
 					}
 				}
 			}
@@ -135,7 +151,7 @@ namespace UniTable.Model
 			Buckets = new WeekBucket[NumberOfWeeks];
 			for (int i = 0; i < NumberOfWeeks; i++)
 			{
-				Buckets[i] = (new(SessionsStartDate.AddDays(i * 7)));
+				Buckets[i] = (new(SessionsStartDate.AddDays(i * 7), campuses));
 			}
 
 			// Add each session to respective bucket

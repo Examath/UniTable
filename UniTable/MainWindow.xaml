@@ -47,7 +47,7 @@
             <ListBox Style="{StaticResource ControlPanelListBoxStyle}">
                 <TextBox Tag="Scale" Text="{Binding Source={StaticResource Settings}, Path=Default.PixelsPerHour}" ToolTip="Horizontal Scale (in px per hour)" />
                 <CheckBox x:Name="CompactModeCheckBox" Content="Show class type header" IsChecked="True" />
-                <CheckBox x:Name="MarkerVisibilityCheckBox" Content="Show markers for unselected classes" IsChecked="True"/>
+                <CheckBox x:Name="MarkerVisibilityCheckBox" Content="Show markers for unselected classes" IsChecked="False"/>
                 <TextBox Tag="Commute Time" Text="{Binding Source={StaticResource Settings}, Path=Default.CommuteTime}" ToolTip="One-way commute time from home to university and back, including walking"/>
                 <TextBox Tag="Uni to Bus Time" Text="{Binding Source={StaticResource Settings}, Path=Default.CommuteUniToBusTime}" ToolTip="Mimimun time taken to get to bus stop at the end of the day. Used for calculating afternoon fares"/>
                 <TextBox Tag="Peak Fare" Text="{Binding Source={StaticResource Settings}, Path=Default.FarePeak, StringFormat={}{0:C}}" ToolTip="Peak fare (before 9am and after 3pm)"/>
@@ -73,7 +73,7 @@
                                     <MenuItem Header="Change Colour" Command="{Binding ChangeColourCommand}" >
                                         <MenuItem.Icon>
                                             <TextBlock>
-                                                &#xE790;                                                
+                                                &#xE790;
                                                 <TextBlock.Foreground>
                                                     <SolidColorBrush Color="{Binding Color, FallbackValue=Blue}"/>
                                                 </TextBlock.Foreground>
@@ -86,11 +86,11 @@
                                         </MenuItem.Icon>
                                         <MenuItem Header="From URL" Command="{Binding FetchFromUrlCommand}"/>
                                         <MenuItem Header="From File on Disk" Command="{Binding FetchFromFileCommand}"/>
-                                        <MenuItem Header="From Clipboard" Command="{Binding UpdateFromClipboardCommand}"/>                                        
+                                        <MenuItem Header="From Clipboard" Command="{Binding UpdateFromClipboardCommand}"/>
                                     </MenuItem>
                                     <MenuItem Header="Edit" Command="{Binding EditCommand}">
                                         <MenuItem.Icon>
-                                            <TextBlock>&#xE70F;</TextBlock>                                            
+                                            <TextBlock>&#xE70F;</TextBlock>
                                         </MenuItem.Icon>
                                     </MenuItem>
                                     <MenuItem x:Name="RemoveCourseMenuItem" Header="Remove" Click="RemoveCourseMenuItem_Click">
@@ -151,7 +151,7 @@
                                                                 <TextBlock x:Name="Section" Text="{Binding Section}" TextElement.FontWeight="Bold"/>
                                                                 <TextBlock x:Name="Number" Text="{Binding Number}" Opacity="0.7" Margin="4,0,4,0" Grid.Column="1"/>
                                                                 <TextBlock x:Name="Space" ToolTipService.InitialShowDelay="0" Text="{Binding Space}" Opacity="0.7" Grid.Column="2" ToolTip="Taken Seats / Total Seats"/>
-                                                                <TextBlock x:Name="SessionCount" ToolTipService.InitialShowDelay="0" Text="{Binding SessionCount, StringFormat={}[{0}]}" ToolTip="Number of sessions this class has" Margin="4,0,4,0" Foreground="CornflowerBlue" Grid.Column="3"/>
+                                                                <TextBlock x:Name="SessionCount" ToolTipService.InitialShowDelay="0" Text="{Binding SessionCount, StringFormat={}x{0}}" ToolTip="Number of sessions this class has" Margin="4,0,4,0" Foreground="CornflowerBlue" Grid.Column="3"/>
                                                                 <TextBlock x:Name="Timings" ToolTipService.InitialShowDelay="0" Text="{Binding Timings}" TextTrimming="CharacterEllipsis" Opacity="0.7" Grid.Column="4" ToolTip="{Binding Timings}"/>
                                                                 <TextBlock x:Name="Note" Text="{Binding Note}" Foreground="HotPink" MaxWidth="300" TextWrapping="Wrap" FontSize="8" Grid.Row="1" Grid.ColumnSpan="5"/>
                                                             </Grid>
@@ -189,7 +189,7 @@
         </ScrollViewer>
         <GridSplitter Grid.Row="1" Margin="2,2,2,2" Grid.Column="1" HorizontalAlignment="Left" Width="4" Grid.RowSpan="2" 
                       ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" />
-        <com:HorizontalRules Grid.Row="1" Grid.Column="1" Grid.RowSpan="2" Grid.ColumnSpan="2" PixelsPerHour="{Binding Source={StaticResource Settings}, Path=Default.PixelsPerHour}" Margin="9 2 2 2"/>
+        <com:HorizontalRules Grid.Row="1" Grid.Column="1" Grid.RowSpan="2" Grid.ColumnSpan="2" PixelsPerHour="{Binding Source={StaticResource Settings}, Path=Default.PixelsPerHour}" Margin="9 3 2 2"/>
         <ScrollViewer Grid.Row="1" Grid.Column="3" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Visible" Grid.RowSpan="2" Margin="2">
             <ItemsControl x:Name="TimetableDisplayItemsControl" 
                           ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled" Grid.IsSharedSizeScope="True"
@@ -207,8 +207,8 @@
                                 <RowDefinition Height="38" />
                                 <RowDefinition/>
                             </Grid.RowDefinitions>
-                            <Rectangle Fill="#10808080" Grid.RowSpan="3" HorizontalAlignment="Left" Width="8" Margin="-8,0,0,0"/>
-                            <Border BorderThickness="2 2 0 0" BorderBrush="{StaticResource Divider}" Grid.Row="2" Height="{Binding MonthArmHeight}" Margin="-5 0 -5 0" VerticalAlignment="Top" RenderTransformOrigin="0.5,0.5">
+                            <Rectangle Fill="#40808080" Grid.RowSpan="3" HorizontalAlignment="Left" Width="2" Margin="-5,0,0,0"/>
+                            <Border BorderThickness="2 2 0 0" BorderBrush="{StaticResource Divider2}" Grid.Row="2" Height="{Binding MonthArmHeight}" Margin="-5 0 -5 0" VerticalAlignment="Top" RenderTransformOrigin="0.5,0.5">
                                 <Border.RenderTransform>
                                     <TransformGroup>
                                         <TranslateTransform Y="{Binding MonthArmY}"/>
@@ -232,6 +232,25 @@
                                                 </MultiBinding>
                                             </TextBlock.Height>
                                         </TextBlock>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <!-- On campus time spans, each a line beside the week divider -->
+                            <ItemsControl ItemsSource="{Binding CampusTimes}" Grid.Row="2" HorizontalAlignment="Left" Margin="-3,0,0,0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <Grid/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type model:CampusTime}">
+                                        <Line x:Name="CampusLine" X1="1" X2="1" Y1="{Binding WeekOffset}" Y2="{Binding EndOffset}" Stroke="#8668" StrokeThickness="2"
+                                              StrokeDashArray="{Binding DashPattern}" ToolTipService.InitialShowDelay="0" ToolTip="{Binding}"/>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding HasClash}" Value="True">
+                                                <Setter TargetName="CampusLine" Property="Stroke" Value="{StaticResource FormatColourKey}"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>

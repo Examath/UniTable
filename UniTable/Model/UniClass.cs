@@ -171,44 +171,29 @@ namespace UniTable
 			{
 				Dictionary<string, int> TimingsL = [];
 				Dictionary<string, int> LocationsL = [];
+				List<(string Timing, string Location)> pairs = [];
 
 				foreach (SessionEntry sessionEntry in SessionEntries)
 				{
-					//if (
-					//    firstEntry.DayOfWeek != sessionEntry.DayOfWeek ||
-					//    firstEntry.StartTime != sessionEntry.StartTime ||
-					//    firstEntry.EndTime != sessionEntry.EndTime ||
-					//    firstEntry.Location != sessionEntry.Location)
-					//{
-					//    break;
-					//}
-
 					string timing = $"{sessionEntry.DayOfWeek.ToString()[..2]} {sessionEntry.StartTime:HH}-{sessionEntry.EndTime:HH}";
 
-					if (TimingsL.ContainsKey(timing))
-					{
-						TimingsL[timing]++;
-					}
-					else
-					{
-						TimingsL.Add(timing, 1);
-					}
-
-					if (LocationsL.ContainsKey(sessionEntry.Location))
-					{
-						LocationsL[sessionEntry.Location]++;
-					}
-					else
-					{
-						LocationsL.Add(sessionEntry.Location, 1);
-					}
+					TimingsL[timing] = TimingsL.GetValueOrDefault(timing) + 1;
+					LocationsL[sessionEntry.Location] = LocationsL.GetValueOrDefault(sessionEntry.Location) + 1;
+					// Note each different combination of time and location
+					if (!pairs.Contains((timing, sessionEntry.Location))) pairs.Add((timing, sessionEntry.Location));
 				}
 
 				IEnumerable<string> timings = TimingsL.OrderByDescending((d) => d.Value).Select(x => x.Key);
 				IEnumerable<string> locations = LocationsL.OrderByDescending((d) => d.Value).Select(x => x.Key);
 				IEnumerable<string> compactLocations = locations.Select(location => LocationCodeRegex().Replace(location, ""));
 
-				if (TimingsL.Count > 1 && LocationsL.Count > 1) // Super Variant
+				if (TimingsL.Count > 1 && LocationsL.Count > 1 && pairs.Count == LocationsL.Count)
+				{
+					// Each location has only one time, so show them together
+					IEnumerable<string> compactPairs = pairs.Select(p => $"{p.Timing} @ {LocationCodeRegex().Replace(p.Location, "")}");
+					Timings = $"{string.Join(" | ", compactPairs)}    ({string.Join(" | ", pairs.Select(p => p.Location))})";
+				}
+				else if (TimingsL.Count > 1 && LocationsL.Count > 1) // Super Variant
 				{
 					Timings = $"Various times @ {string.Join(" | ", compactLocations)}    ({string.Join(" | ", locations)})";
 				}

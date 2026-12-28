@@ -64,6 +64,10 @@ namespace UniTable.Model
 
 		public void Initialize()
 		{
+			// The importer uses these, so they must match the file that is now open
+			DefaultYear = Year;
+			DefaultSemester = Semester;
+
 			foreach (CourseHeader courseHeader in CourseHeaderList)
 			{
 				courseHeader.Initialize();
@@ -278,7 +282,7 @@ namespace UniTable.Model
 			CourseHeaderEditor courseHeaderEditor = new(courseHeader);
 			if (courseHeaderEditor.ShowDialog() == true)
 			{
-				courseHeader.Initialize();
+				// The course was already initialized when its page was imported
 				courseHeader.PropertyChanged += CourseHeader_PropertyChanged;
 				CourseHeaderList.Add(courseHeader);
 

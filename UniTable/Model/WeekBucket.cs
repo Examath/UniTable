@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using UniTable.Model;
 using UniTable.Properties;
 
 namespace UniTable
@@ -37,6 +38,19 @@ namespace UniTable
 			private set => SetProperty(ref _Statistics, value);
 		}
 
+		private readonly List<string> _Campuses;
+
+		private List<CampusTime> _CampusTimes = [];
+		/// <summary>
+		/// Gets the times spent at each campus this week,
+		/// as calculated using <see cref="ComputeStatistics"/>
+		/// </summary>
+		public List<CampusTime> CampusTimes
+		{
+			get => _CampusTimes;
+			private set => SetProperty(ref _CampusTimes, value);
+		}
+
 		private double _MonthArmX = 0;
 		/// <summary>
 		/// Gets the number of pixels down the month arm must be
@@ -53,9 +67,11 @@ namespace UniTable
 		/// Creates a new WeekBucket with the specified start date, and initializes <see cref="Days"/>
 		/// </summary>
 		/// <param name="startOfWeek"></param>
-		public WeekBucket(DateTime startOfWeek)
+		/// <param name="campuses">The name of each campus, by <see cref="Session.CampusIndex"/></param>
+		public WeekBucket(DateTime startOfWeek, List<string> campuses)
 		{
 			StartOfWeek = startOfWeek;
+			_Campuses = campuses;
 
 			// For Monday to Saturday
 			for (int i = 1; i < 7; i++)
@@ -94,11 +110,13 @@ namespace UniTable
 			OnPropertyChanged(nameof(MonthArmY));
 			OnPropertyChanged(nameof(MonthArmHeight));
 			foreach (Session session in Sessions) session.InvalidateOffset();
+			foreach (CampusTime span in CampusTimes) span.InvalidateOffset();
 		}
 
 		/// <summary>
 		/// Calculates <see cref="Statistics"/>,
-		/// including total class time and total minimum time commuting and at uni
+		/// including total class time and total minimum time commuting and at uni,
+		/// and updates <see cref="CampusTimes"/>
 		/// </summary>
 		/// <remarks>
 		/// 'Spanner' Algorithm Copyright (c) CEC 2023.
@@ -113,6 +131,8 @@ namespace UniTable
 			List<Session> ValidSessions = Sessions.FindAll(
 				(session) => (session.UniClass.IsSelected && !session.IsOnline));
 
+			List<CampusTime> campusTimes = [];
+
 			if (ValidSessions.Count > 0)
 			{
 				Session? firstSessionOfDay = ValidSessions.First();
@@ -120,6 +140,22 @@ namespace UniTable
 				{
 					Session session = ValidSessions[i];
 					totalClassHours += (int)session.Duration.TotalHours;
+
+					// Start a new span if the day or campus is different to the last session, otherwise lengthen the current one
+					if (i == 0
+						|| session.StartTime.Date != ValidSessions[i - 1].StartTime.Date
+						|| session.CampusIndex != ValidSessions[i - 1].CampusIndex)
+					{
+						campusTimes.Add(new(
+							session,
+							_Campuses[session.CampusIndex],
+							Settings.Default.CommuteTime,
+							campusTimes.LastOrDefault()));
+					}
+					else
+					{
+						campusTimes[^1].Extend(session);
+					}
 
 					if (i != 0 && session.StartTime.DayOfWeek != firstSessionOfDay.StartTime.DayOfWeek)
 					{
@@ -133,6 +169,7 @@ namespace UniTable
 				}
 			}
 
+			CampusTimes = campusTimes;
 			Statistics = $"{totalClassHours}h, {totalUniHours:#0.#}h\n{totalFare:C}";
 
 			return (totalClassHours, totalUniHours);
