@@ -48,7 +48,7 @@ namespace UniTable
 			{
 				if (SetProperty(ref _Number, value) && string.IsNullOrWhiteSpace(_Url) && value > 1 && !string.IsNullOrWhiteSpace(_Code))
 				{
-					Url = $"https://adelaideuni.edu.au/study/courses/{Code.ToLowerInvariant()}-{Number}/";
+					Url = $"https://adelaide.edu.au/study/courses/{TimetablePlanner.DefaultYear}/{Code.ToLowerInvariant()}-{Number}/";
 				}
 			}
 		}
