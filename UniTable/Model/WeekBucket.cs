@@ -139,7 +139,7 @@ namespace UniTable
 				for (int i = 0; i < ValidSessions.Count; i++)
 				{
 					Session session = ValidSessions[i];
-					totalClassHours += (int)session.Duration.TotalHours;
+					totalClassHours += session.Duration.TotalHours;
 
 					// Start a new span if the day or campus is different to the last session, otherwise lengthen the current one
 					if (i == 0
@@ -170,7 +170,7 @@ namespace UniTable
 			}
 
 			CampusTimes = campusTimes;
-			Statistics = $"{totalClassHours}h, {totalUniHours:#0.#}h\n{totalFare:C}";
+			Statistics = $"{totalClassHours:#0.#}h, {totalUniHours:#0.#}h\n{totalFare:C}";
 
 			return (totalClassHours, totalUniHours);
 

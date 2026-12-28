@@ -182,7 +182,7 @@ namespace UniTable.Model
 				(double, double) result = weekBucket.ComputeStatistics();
 				sum = (sum.Item1 + result.Item1, sum.Item2 + result.Item2);
 			}
-			Data.Stats = $" : Total Classtime: {sum.Item1}h | Total Commitment: {sum.Item2:#0.#}h";
+			Data.Stats = $" : Total Classtime: {sum.Item1:#0.#}h | Total Commitment: {sum.Item2:#0.#}h";
 			UpdateClashes();
 		}
 
